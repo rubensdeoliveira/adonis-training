@@ -1,0 +1,143 @@
+{
+    // =======================
+    // INTERFACE E LAYOUT
+    // =======================
+    "window.zoomLevel": 1,
+    "workbench.startupEditor": "none",
+    "workbench.colorTheme": "Min Dark",
+    "workbench.activityBar.location": "top",
+    "workbench.statusBar.visible": false,
+    "window.titleBarStyle": "custom",
+    "window.title": "${dirty}${activeEditorShort}${separator}${rootName}",
+    "window.commandCenter": false,
+    "workbench.editor.labelFormat": "short",
+    "workbench.layoutControl.enabled": false,
+    "workbench.iconTheme": "symbols",
+    
+    // =======================
+    // EDITOR E TIPOGRAFIA
+    // =======================
+    "editor.fontFamily": "JetBrainsMono Nerd Font",
+    "editor.fontSize": 14,
+    "editor.lineHeight": 1.8,
+    "editor.rulers": [80, 120],
+    "editor.renderLineHighlight": "gutter",
+    "editor.fontLigatures": true,
+    "editor.minimap.enabled": false,
+    "editor.scrollbar.vertical": "visible",
+    "editor.scrollbar.horizontal": "hidden",
+    "editor.codeActionsOnSave": {
+        "source.fixAll.eslint": "explicit",
+        "source.addMissingImports": "explicit"
+    },
+    
+    // =======================
+    // EXPLORER E NAVEGAÇÃO
+    // =======================
+    "explorer.compactFolders": false,
+    "explorer.fileNesting.enabled": true,
+    "explorer.fileNesting.patterns": {
+        "package.json": "package*, pnpm-lock*, yarn-lock*, .eslint*, tsconfig*",
+        "tailwind.config*": "tailwind.config*, postcss.config*",
+        ".env": ".env*"
+    },
+    "breadcrumbs.enabled": false,
+    "symbols.hidesExplorerArrows": false,
+    
+    // =======================
+    // TERMINAL
+    // =======================
+    "terminal.integrated.fontSize": 14,
+    "terminal.integrated.fontFamily": "JetBrainsMono Nerd Font",
+    
+    // =======================
+    // SEGURANÇA E CONFIABILIDADE
+    // =======================
+    "security.workspace.trust.untrustedFiles": "open",
+    "extensions.ignoreRecommendations": true,
+    
+    // =======================
+    // TYPESCRIPT E JAVASCRIPT
+    // =======================
+    "typescript.preferences.importModuleSpecifier": "non-relative",
+    "javascript.preferences.importModuleSpecifier": "non-relative",
+    "typescript.preferences.includePackageJsonAutoImports": "auto",
+    "typescript.suggest.autoImports": true,
+    "typescript.preferences.autoImportFileExcludePatterns": [
+        "**/node_modules/lodash/**",
+        "**/node_modules/moment/**"
+    ],
+    "javascript.preferences.autoImportFileExcludePatterns": [
+        "**/node_modules/lodash/**",
+        "**/node_modules/moment/**"
+    ],
+    "files.associations": {
+        "*.tsx": "typescriptreact",
+        "*.ts": "typescript"
+    },
+    "emmet.includeLanguages": {
+        "typescript": "html",
+        "typescriptreact": "html"
+    },
+    
+    // =======================
+    // GIT E VERSIONAMENTO
+    // =======================
+    "gitlens.currentLine.enabled": false,
+    "gitlens.codeLens.recentChange.enabled": false,
+    
+    // =======================
+    // COMPARAÇÃO E DIFF
+    // =======================
+    "diffEditor.renderSideBySide": true,
+    
+    // =======================
+    // LINGUAGENS ESPECÍFICAS
+    // =======================
+    "[prisma]": {
+        "editor.formatOnSave": true
+    },
+    
+    // =======================
+    // COLORIZAÇÃO DE IDENTIFICADORES
+    // =======================
+    "colorIdentifiersMode.tokenKinds": [
+        "variable",
+        "function", 
+        "parameter",
+        "class",
+        "interface",
+        "type",
+        "enum",
+        "method",
+        "property",
+        "namespace",
+        "module"
+    ],
+    "colorIdentifiersMode.paletteMode": "manual",
+    "colorIdentifiersMode.manualColors": [
+        "#E06C75", 
+        "#98C379", 
+        "#61AFEF", 
+        "#C678DD", 
+        "#E5C07B", 
+        "#56B6C2",
+        "#FF6B6B", 
+        "#4ECDC4", 
+        "#45B7D1", 
+        "#96CEB4", 
+        "#FFEAA7", 
+        "#DDA0DD", 
+        "#F8BBD9", 
+        "#B19CD9"
+    ],
+    "colorIdentifiersMode.ignoredLanguages": [
+        "json",
+        "markdown", 
+        "plaintext",
+        "css",
+        "scss",
+        "html"
+    ],
+    "colorIdentifiersMode.method": "hash"
+}
