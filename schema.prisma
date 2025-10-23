@@ -1,0 +1,332 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== USUÁRIOS E AUTENTICAÇÃO ====================
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  username  String   @unique
+  password  String
+  firstName String?
+  lastName  String?
+  phone     String?
+  avatar    String?
+  isActive  Boolean  @default(true)
+  emailVerified Boolean @default(false)
+  emailVerifiedAt DateTime?
+  lastLoginAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relacionamentos
+  profile     UserProfile?
+  roles       UserRole[]
+  tokens      Token[]
+  appointments Appointment[]
+  createdAppointments Appointment[] @relation("AppointmentCreatedBy")
+  notifications Notification[]
+  logs        UserLog[]
+
+  @@map("users")
+}
+
+model UserProfile {
+  id          String  @id @default(cuid())
+  userId      String  @unique
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  bio         String?
+  dateOfBirth DateTime?
+  address     String?
+  city        String?
+  state       String?
+  zipCode     String?
+  country     String?
+  preferences Json?   // Para configurações personalizadas
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("user_profiles")
+}
+
+model Token {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  type      TokenType
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@map("tokens")
+}
+
+enum TokenType {
+  REFRESH
+  PASSWORD_RESET
+  EMAIL_VERIFICATION
+  API_ACCESS
+}
+
+// ==================== SISTEMA DE ROLES E PERMISSÕES ====================
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relacionamentos
+  users       UserRole[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  resource    String   // Ex: "users", "appointments", "roles"
+  action      String   // Ex: "create", "read", "update", "delete"
+  createdAt   DateTime @default(now())
+
+  // Relacionamentos
+  roles       RolePermission[]
+
+  @@unique([resource, action])
+  @@map("permissions")
+}
+
+model UserRole {
+  id        String   @id @default(cuid())
+  userId    String
+  roleId    String
+  assignedAt DateTime @default(now())
+  assignedBy String?  // ID do usuário que atribuiu o role
+
+  // Relacionamentos
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  id           String @id @default(cuid())
+  roleId       String
+  permissionId String
+
+  // Relacionamentos
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+// ==================== SISTEMA DE AGENDAMENTOS ====================
+
+model Appointment {
+  id          String            @id @default(cuid())
+  title       String
+  description String?
+  startTime   DateTime
+  endTime     DateTime
+  status      AppointmentStatus @default(SCHEDULED)
+  location    String?
+  meetingUrl  String?
+  notes       String?
+  
+  // Relacionamentos
+  userId      String
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy   User              @relation("AppointmentCreatedBy", fields: [createdById], references: [id])
+  
+  // Relacionamentos opcionais
+  serviceId   String?
+  service     Service?          @relation(fields: [serviceId], references: [id])
+  attendees   AppointmentAttendee[]
+  reminders   AppointmentReminder[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("appointments")
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  duration    Int      // Duração em minutos
+  price       Decimal? @db.Decimal(10, 2)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relacionamentos
+  appointments Appointment[]
+
+  @@map("services")
+}
+
+model AppointmentAttendee {
+  id            String   @id @default(cuid())
+  appointmentId String
+  email         String
+  name          String?
+  status        AttendeeStatus @default(PENDING)
+  responseAt    DateTime?
+  notes         String?
+  
+  // Relacionamentos
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([appointmentId, email])
+  @@map("appointment_attendees")
+}
+
+model AppointmentReminder {
+  id            String   @id @default(cuid())
+  appointmentId String
+  type          ReminderType
+  scheduledFor  DateTime
+  sentAt        DateTime?
+  status        ReminderStatus @default(PENDING)
+  
+  // Relacionamentos
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("appointment_reminders")
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum AttendeeStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  TENTATIVE
+}
+
+enum ReminderType {
+  EMAIL
+  SMS
+  PUSH
+  IN_APP
+}
+
+enum ReminderStatus {
+  PENDING
+  SENT
+  FAILED
+  CANCELLED
+}
+
+// ==================== SISTEMA DE NOTIFICAÇÕES ====================
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      NotificationType
+  data      Json?            // Dados adicionais específicos da notificação
+  isRead    Boolean          @default(false)
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@map("notifications")
+}
+
+enum NotificationType {
+  APPOINTMENT_REMINDER
+  APPOINTMENT_CANCELLED
+  APPOINTMENT_CONFIRMED
+  ROLE_ASSIGNED
+  PASSWORD_CHANGED
+  EMAIL_VERIFIED
+  SYSTEM_ANNOUNCEMENT
+}
+
+// ==================== SISTEMA DE LOGS E AUDITORIA ====================
+
+model UserLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action    String   // Ex: "login", "logout", "create_appointment", "update_profile"
+  resource  String?  // Recurso afetado
+  resourceId String? // ID do recurso afetado
+  details   Json?    // Detalhes adicionais da ação
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@map("user_logs")
+}
+
+// ==================== CONFIGURAÇÕES DO SISTEMA ====================
+
+model SystemSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  type      SettingType @default(STRING)
+  description String?
+  isPublic  Boolean  @default(false) // Se pode ser acessado publicamente
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("system_settings")
+}
+
+enum SettingType {
+  STRING
+  NUMBER
+  BOOLEAN
+  JSON
+  EMAIL
+  URL
+}
+
+// ==================== ÍNDICES E OTIMIZAÇÕES ====================
+
+// Índices para melhor performance
+// Estes são criados automaticamente pelo Prisma, mas podem ser customizados
+
+// Índices para consultas frequentes
+// @@index([email]) - já existe por ser unique
+// @@index([status]) - para appointments
+// @@index([startTime]) - para consultas de agenda
+// @@index([userId, createdAt]) - para logs do usuário
